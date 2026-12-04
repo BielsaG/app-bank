@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="appHeader" class="app-header" x-data="authHeader()" x-cloak>
+    <a class="app-brand" th:href="@{/}">🏦 Banque</a>
+
+    <nav class="app-nav">
+        <template x-if="isAuthenticated">
+            <div class="app-user">
+                <a th:href="@{/stocks}">📈 Cours de bourse</a>
+                <span class="app-user-name">👤 <span x-text="login"></span></span>
+                <button type="button" class="logout" @click="logout()">Déconnexion</button>
+            </div>
+        </template>
+
+        <template x-if="!isAuthenticated">
+            <div class="app-user">
+                <a th:href="@{/login}">Connexion</a>
+                <a th:href="@{/register}">Inscription</a>
+            </div>
+        </template>
+    </nav>
+</header>
+</body>
+</html>

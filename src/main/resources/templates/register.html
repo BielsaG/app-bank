@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Inscription</title>
+    <link rel="stylesheet" type="text/css" media="all" th:href="@{/css/style.css}" />
+    <script th:src="@{/js/app.js}"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.17.5/dist/cdn.min.js"></script>
+</head>
+<body>
+<div class="container auth-container" x-data="registerPage()">
+    <h1>Inscription</h1>
+
+    <form class="auth-form" @submit.prevent="submit()">
+        <input type="text" placeholder="Login" x-model="form.login" autocomplete="username" />
+        <input type="text" placeholder="Prénom" x-model="form.firstName" autocomplete="given-name" />
+        <input type="text" placeholder="Nom" x-model="form.lastName" autocomplete="family-name" />
+        <input type="password" placeholder="Mot de passe (min. 6 caractères)" x-model="form.password" autocomplete="new-password" />
+        <input type="password" placeholder="Confirmer le mot de passe" x-model="form.confirmPassword" autocomplete="new-password" />
+        <div class="auth-error" x-show="error" x-text="error"></div>
+        <button type="submit">Créer mon compte</button>
+    </form>
+
+    <p class="auth-switch">
+        Déjà inscrit ?
+        <a th:href="@{/login}">Se connecter</a>
+    </p>
+</div>
+
+<script>
+    function registerPage() {
+        return {
+            form: { login: '', firstName: '', lastName: '', password: '', confirmPassword: '' },
+            error: '',
+
+            validate() {
+                if (!this.form.login || !this.form.firstName || !this.form.lastName || !this.form.password) {
+                    this.error = 'Tous les champs sont obligatoires';
+                    return false;
+                }
+                if (this.form.password.length < 6) {
+                    this.error = 'Le mot de passe doit contenir au moins 6 caractères';
+                    return false;
+                }
+                if (this.form.password !== this.form.confirmPassword) {
+                    this.error = 'Les mots de passe ne correspondent pas';
+                    return false;
+                }
+                return true;
+            },
+
+            async submit() {
+                this.error = '';
+                if (!this.validate()) {
+                    return;
+                }
+
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        login: this.form.login,
+                        firstName: this.form.firstName,
+                        lastName: this.form.lastName,
+                        password: this.form.password
+                    })
+                });
+
+                if (response.status === 409) {
+                    this.error = 'Ce login est déjà utilisé';
+                    return;
+                }
+                if (!response.ok) {
+                    this.error = 'Inscription impossible, vérifiez vos informations';
+                    return;
+                }
+
+                const data = await response.json();
+                localStorage.setItem('jwt', data.token);
+                localStorage.setItem('clientId', data.clientId);
+                localStorage.setItem('login', data.login);
+                window.location.href = '/clients/' + data.clientId;
+            }
+        };
+    }
+</script>
+</body>
+</html>
